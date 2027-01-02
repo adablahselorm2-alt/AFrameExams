@@ -1,6 +1,4 @@
-/* =====================================================================
-   Adablah's Beach Resort — Luxury Coastal Glassmorphic HUD Styles
-   ===================================================================== */
+/* Styles for Adablah's Beach Resort overlay, loader, and mobile controls */
 :root {
   --bg-glass: rgba(11, 28, 36, 0.68);
   --bg-glass-strong: rgba(10, 24, 32, 0.86);
@@ -23,6 +21,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
   font-family: var(--font);
@@ -779,6 +778,12 @@ a-scene, canvas {
     transform: scale(0.88);
     transform-origin: bottom right;
   }
+}
+
+/* Respect reduced motion preferences for loader and transitions */
+@media (prefers-reduced-motion: reduce) {
+  .loader-emblem { animation: none; }
+  #info-panel, .top-controls, #toast, #hover-tooltip { transition-duration: 0.08s; }
 }
 
 /* Keep A-Frame VR button neatly tucked above right dock */

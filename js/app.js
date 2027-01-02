@@ -1,6 +1,4 @@
-/**
- * Adablah's Beach Resort — Interactive UI & Tour Controller
- */
+// Connects the HUD controls, facility drawer, mobile menu/joystick, and auto-tour
 (function () {
   "use strict";
 

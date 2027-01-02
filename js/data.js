@@ -1,6 +1,4 @@
-/**
- * Adablah's Beach Resort — Resort Metadata, Viewpoints & Tour Catalog
- */
+// Resort details, camera viewpoints, and info panel copy
 window.RESORT_DATA = {
   brand: "Adablah's Beach Resort",
 

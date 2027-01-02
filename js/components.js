@@ -1,21 +1,7 @@
 /**
- * Adablah's Beach Resort — Custom A-Frame ECS Components
- * Demonstrates idiomatic Entity-Component-System (ECS) architecture:
- *   - resort-water        : Scrolling caustic texture + subtle ripple motion
- *   - fountain-jets       : Lightweight parabolic water arcs + expanding splash rings
- *   - sliding-door        : Interactive click + proximity auto-sliding double glass doors
- *   - ceiling-fan         : Rotating ceiling fan with click-to-cycle speed
- *   - wind-sway           : Organic breeze animation for palms, curtains & flags
- *   - koi-swim            : Smooth elliptical swimming path + yaw orientation for koi fish
- *   - butterfly-flutter   : Gentle fluttering garden butterflies
- *   - cloud-drift         : Soft atmospheric drifting cloud deck
- *   - steam-wisp          : Rising wisps above bistro buffet/coffee station
- *   - slide-cycler        : Clickable conference projection screen
- *   - interactive-spot    : Hover/click raycast feedback + info panel trigger
- *   - day-night-cycle     : Dynamic sky, sun/moon arc, fog, lighting & night-lamp controller
- *   - camera-rig-ctrl     : Smooth viewpoint transitions + soft boundary clamping
- *   - resort-audio        : Zero-asset Web Audio API ambient breeze/fountain/chime
- *   - perf-hud            : Lightweight FPS / draw call / triangle monitor
+ * Custom A-Frame components for Adablah's Beach Resort.
+ * Keeps water, animations, doors, fans, lighting, audio, camera
+ * controls, and the optional stats HUD separated from the scene builder.
  */
 (function () {
   "use strict";
@@ -29,9 +15,7 @@
     return a.lerp(b, clamp(t, 0, 1));
   }
 
-  /* =========================================================
-     1. resort-water — Scrolling caustics & gentle surface shimmer
-     ========================================================= */
+  // Water surface: scrolls caustic texture UVs and bobs slightly
   AFRAME.registerComponent("resort-water", {
     schema: {
       speedX: { type: "number", default: 0.035 },
@@ -67,9 +51,7 @@
     }
   });
 
-  /* =========================================================
-     2. fountain-jets — Pooled parabolic water droplets & ripples
-     ========================================================= */
+  // Courtyard fountain: pools droplet spheres into parabolic arcs + splash rings
   AFRAME.registerComponent("fountain-jets", {
     schema: {
       jets: { type: "int", default: 10 },
@@ -162,9 +144,7 @@
     }
   });
 
-  /* =========================================================
-     3. sliding-door — Click + proximity animated double doors
-     ========================================================= */
+  // Double sliding glass door (opens on approach, click, or E key)
   AFRAME.registerComponent("sliding-door", {
     schema: {
       slideDistance: { type: "number", default: 1.05 },
@@ -238,9 +218,7 @@
     }
   });
 
-  /* =========================================================
-     4. ceiling-fan — Smooth rotating fan with speed toggle
-     ========================================================= */
+  // Ceiling fan: spins smoothly and cycles speed on click
   AFRAME.registerComponent("ceiling-fan", {
     schema: {
       speed: { type: "number", default: 210 } // deg/sec
@@ -270,9 +248,7 @@
     }
   });
 
-  /* =========================================================
-     5. wind-sway — Organic tropical breeze sway
-     ========================================================= */
+  // Simple wind sway for palms, curtains, and entrance flags
   AFRAME.registerComponent("wind-sway", {
     schema: {
       amp: { type: "number", default: 0.025 }, // radians
@@ -301,9 +277,7 @@
     }
   });
 
-  /* =========================================================
-     6. koi-swim — Graceful elliptical pond swimming animation
-     ========================================================= */
+  // Moves koi fish in gentle ellipses and points them along their heading
   AFRAME.registerComponent("koi-swim", {
     schema: {
       rx: { type: "number", default: 2.2 },
@@ -328,9 +302,7 @@
     }
   });
 
-  /* =========================================================
-     7. butterfly-flutter — Floating garden butterflies
-     ========================================================= */
+  // Garden butterflies flying in loose figure-eights
   AFRAME.registerComponent("butterfly-flutter", {
     schema: {
       radius: { type: "number", default: 2.6 },
@@ -356,9 +328,7 @@
     }
   });
 
-  /* =========================================================
-     8. cloud-drift — Atmospheric slowly drifting clouds
-     ========================================================= */
+  // Drifts sky clouds slowly and wraps them back at the edge
   AFRAME.registerComponent("cloud-drift", {
     schema: {
       speed: { type: "number", default: 0.55 },
@@ -372,9 +342,7 @@
     }
   });
 
-  /* =========================================================
-     9. steam-wisp — Subtle rising buffet/coffee steam
-     ========================================================= */
+  // Rising steam wisps above the bistro coffee/buffet station
   AFRAME.registerComponent("steam-wisp", {
     init: function () {
       this.wisps = [];
@@ -409,9 +377,7 @@
     }
   });
 
-  /* =========================================================
-     10. slide-cycler — Conference Centre presentation screen
-     ========================================================= */
+  // Clickable presentation screen inside the conference hall
   AFRAME.registerComponent("slide-cycler", {
     init: function () {
       this.slides = ["#tex-slide-1", "#tex-slide-2", "#tex-slide-3"];
@@ -429,9 +395,7 @@
     }
   });
 
-  /* =========================================================
-     11. interactive-spot — Unified hover highlight & info trigger
-     ========================================================= */
+  // Hover scale + tooltip + click handler for interactive items
   AFRAME.registerComponent("interactive-spot", {
     schema: {
       facility: { type: "string", default: "" },
@@ -465,9 +429,7 @@
     }
   });
 
-  /* =========================================================
-     12. beacon-float — Gentle floating pulse for info markers
-     ========================================================= */
+  // Subtle float and spin on the gold facility beacons
   AFRAME.registerComponent("beacon-float", {
     init: function () {
       this.baseY = this.el.object3D.position.y;
@@ -480,9 +442,7 @@
     }
   });
 
-  /* =========================================================
-     13. day-night-cycle — Full atmospheric lighting & sky system
-     ========================================================= */
+  // Controls sky color, sun/moon position, fog, and night lighting
   AFRAME.registerComponent("day-night-cycle", {
     schema: {
       mode: { type: "string", default: "day" }, // day | sunset | night | auto
@@ -627,9 +587,7 @@
     }
   });
 
-  /* =========================================================
-     14. camera-rig-ctrl — Quintic swoop glide + damped walk + portrait FOV
-     ========================================================= */
+  // Camera rig: handles smooth viewpoint transitions, WASD + touch walk, and mobile FOV
   AFRAME.registerComponent("camera-rig-ctrl", {
     schema: {
       bounds: { type: "number", default: 52 },
@@ -648,16 +606,12 @@
       this.startPitch = 0;
       this.endPitch = 0;
 
-      // Smooth damped movement state (keyboard + touch joystick)
+      // Movement velocity for keyboard and touch joystick
       this.velX = 0;
       this.velZ = 0;
       this.joyX = 0;
       this.joyY = 0;
       this.keys = Object.create(null);
-
-      // Reusable vectors to avoid GC churn
-      this._fwd = new THREE.Vector3();
-      this._right = new THREE.Vector3();
 
       this._onKeyDown = (e) => {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
@@ -706,14 +660,14 @@
       this.startPos.copy(this.el.object3D.position);
       this.endPos.set(p[0], p[1], p[2]);
 
-      // Reset momentum so arrival feels silky and grounded
+      // Drop velocity so we settle cleanly at the new spot
       this.velX = 0;
       this.velZ = 0;
 
       const dist = this.startPos.distanceTo(this.endPos);
-      // Distance-scaled duration for consistently calm, cinematic glide speed
+      // Scale glide time slightly by distance so long jumps don't feel rushed
       this.duration = duration || clamp(0.85 + dist * 0.022, 0.85, 1.9);
-      // Gentle overhead arc on long exterior hops so camera glides smoothly above hedges/pool
+      // Lift slightly on longer exterior hops to clear hedges and the pool
       this.arcLift = dist > 14 ? clamp(dist * 0.13, 0, 4.8) : 0;
       this.t = 0;
       this.transitioning = true;
@@ -795,9 +749,7 @@
     }
   });
 
-  /* =========================================================
-     15. resort-audio — Zero-asset Web Audio ambient soundscape
-     ========================================================= */
+  // Simple synthesized resort breeze + UI chime (no audio files to download)
   let audioCtx = null;
   let ambientGain = null;
   let ambientActive = false;
@@ -861,14 +813,26 @@
     return ambientActive;
   };
 
-  /* =========================================================
-     16. perf-hud — Lightweight live FPS / draw-call readout
-     ========================================================= */
+  // Live FPS / draw-call / triangle overlay (press P or click Stats)
   AFRAME.registerComponent("perf-hud", {
     init: function () {
       this.frames = 0;
       this.lastTime = performance.now();
       this.elOut = document.querySelector("#perf-stats");
+      // Tune shadow resolution and pixel ratio on touch devices so phones stay smooth
+      const isMobile = window.matchMedia && window.matchMedia("(max-width: 780px), (pointer: coarse)").matches;
+      if (isMobile) {
+        this.el.addEventListener("loaded", () => {
+          const renderer = this.el.renderer;
+          if (renderer && renderer.setPixelRatio) {
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          }
+          const sun = document.querySelector("#sun-light");
+          if (sun) {
+            sun.setAttribute("light", "shadowMapWidth: 512; shadowMapHeight: 512");
+          }
+        });
+      }
     },
     tick: function () {
       this.frames++;

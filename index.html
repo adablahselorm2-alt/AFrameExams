@@ -9,7 +9,7 @@
   <title>Adablah's Beach Resort — Interactive 3D Virtual Tour</title>
   <link rel="stylesheet" href="css/style.css" />
 
-  <!-- Local self-hosted A-Frame 1.6.0 (instant offline loading, zero CDN stalls) -->
+  <!-- Local A-Frame 1.6.0 copy so the project works offline too -->
   <script src="vendor/aframe.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/components.js"></script>
@@ -43,7 +43,7 @@
     day-night-cycle="mode: day"
     perf-hud
   >
-    <!-- Preloaded, Compressed Assets (Total: 389 KB) -->
+    <!-- Preloaded textures and models (about 389 KB total) -->
     <a-assets timeout="8000">
       <!-- Seamless Compressed Procedural Textures (256x256 JPG & Crisp PNG Signs) -->
       <img id="tex-grass" src="assets/textures/grass_seamless.jpg" />
@@ -67,7 +67,7 @@
       <img id="tex-slide-3" src="assets/textures/slide_3.png" />
       <img id="tex-art" src="assets/textures/art_beach.png" />
 
-      <!-- Optimized Low-Poly Binary glTF 2.0 (.glb) 3D Models (128.7 KB Total) -->
+      <!-- Low-poly GLB models (128.7 KB total) -->
       <a-asset-item id="model-palm" src="assets/models/palm_tree.glb"></a-asset-item>
       <a-asset-item id="model-lounger" src="assets/models/lounger.glb"></a-asset-item>
       <a-asset-item id="model-car" src="assets/models/resort_car.glb"></a-asset-item>
@@ -133,7 +133,7 @@
     </a-entity>
   </a-scene>
 
-  <!-- Minimal Luxury Glassmorphic UI Overlay -->
+  <!-- On-screen UI overlay -->
   <div id="hud">
     <div class="top-bar">
       <div class="brand-pill">
