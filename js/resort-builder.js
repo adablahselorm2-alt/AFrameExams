@@ -1,5 +1,5 @@
 /**
- * Azure Palms Resort & Spa — Modular Resort Architecture Builder
+ * Adablah's Beach Resort — Modular Resort Architecture Builder
  * Composes all 6 facilities, perimeter road, entrance gate, pathways,
  * landscaping, and practical lighting cleanly into the A-Frame scene.
  */

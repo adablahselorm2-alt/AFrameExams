@@ -1,4 +1,4 @@
-# Azure Palms Resort & Spa — Interactive Virtual Tourist Resort (A-Frame)
+# Adablah's Beach Resort — Interactive Virtual Tourist Resort (A-Frame)
 
 An immersive, fast-loading, interactive 3D Virtual Tourist Resort built with **A-Frame 1.6.0 (WebVR/WebXR)** demonstrating 3D modeling, compressed procedural texturing, dynamic lighting, animation, interactivity, performance optimization, and idiomatic **Entity-Component-System (ECS)** architecture.
 
@@ -85,11 +85,22 @@ Plus connecting **travertine pathways, perimeter asphalt road, stone welcome arc
 
 - **Total 3D Models (8 optimized binary `.glb` files):** `128.7 KB`
   - `palm_tree.glb` (504 tris), `lounger.glb` (284 tris), `resort_car.glb` (556 tris), `lounge_sofa.glb` (240 tris), `fountain_tier.glb` (864 tris), `dining_chair.glb` (144 tris), `decorative_vase.glb` (186 tris), `tropical_bush.glb` (310 tris)
-- **Total Compressed Textures (20 power-of-two JPG/PNG files):** `262.1 KB`
-- **Total Media Asset Payload:** **`~391 KB`** (loads in under 1 second on localhost!)
+- **Total Compressed Textures (20 power-of-two JPG/PNG files):** `260.1 KB`
+- **Total Media Asset Payload:** **`~389 KB`** (loads in under 1 second on localhost!)
 - **Self-Hosted A-Frame 1.6.0 (`vendor/aframe.min.js`):** Zero external CDN latency
 - **Zero External Audio Files:** Procedural Web Audio API breeze & UI chimes (`0 KB`)
 - **Smart GPU Budgeting:** Bounded `1024×1024` PCFSoft directional shadow frustum, shared `<a-assets>` geometry/material caching, selective shadow casting, and practical point lights automatically disabled during bright midday (`intensity: 0`).
+
+---
+
+## Acknowledgements & External Resources
+
+- **A-Frame v1.6.0** (MIT License) — [https://aframe.io](https://aframe.io) — bundled locally inside `vendor/aframe.min.js` for WebVR/WebXR rendering and ECS architecture.
+- **Three.js** (MIT License) — included inside A-Frame for WebGL2 rendering and glTF 2.0 loading.
+- **Custom 3D Models (`assets/models/*.glb`)** — All eight binary glTF 2.0 models were generated programmatically using a custom Python script (zero downloaded 3D environments or unlicensed assets).
+- **Custom Textures & Signage (`assets/textures/*`)** — All 20 seamless JPG/PNG textures, signage, menus, artwork, and presentation slides were generated procedurally with Python + Pillow (PIL).
+- **Audio** — Synthesized procedurally in real time with the browser’s built-in Web Audio API (no external audio files).
+- **Hosting** — Deployed via GitHub Pages at [https://adablahselorm2-alt.github.io/AFrameExams/](https://adablahselorm2-alt.github.io/AFrameExams/).
 
 ---
 

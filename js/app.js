@@ -1,5 +1,5 @@
 /**
- * Azure Palms Resort & Spa — Interactive UI & Tour Controller
+ * Adablah's Beach Resort — Interactive UI & Tour Controller
  */
 (function () {
   "use strict";

@@ -1,8 +1,8 @@
 /**
- * Azure Palms Resort & Spa — Resort Metadata, Viewpoints & Tour Catalog
+ * Adablah's Beach Resort — Resort Metadata, Viewpoints & Tour Catalog
  */
 window.RESORT_DATA = {
-  brand: "Azure Palms Resort & Spa",
+  brand: "Adablah's Beach Resort",
 
   viewpoints: [
     {

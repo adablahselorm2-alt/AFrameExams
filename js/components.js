@@ -1,5 +1,5 @@
 /**
- * Azure Palms Resort & Spa — Custom A-Frame ECS Components
+ * Adablah's Beach Resort — Custom A-Frame ECS Components
  * Demonstrates idiomatic Entity-Component-System (ECS) architecture:
  *   - resort-water        : Scrolling caustic texture + subtle ripple motion
  *   - fountain-jets       : Lightweight parabolic water arcs + expanding splash rings
@@ -785,7 +785,7 @@
             `<span><b>Draw Calls</b> ${calls}</span>` +
             `<span><b>Tris</b> ${tris.toLocaleString()}</span>` +
             `<span><b>Load</b> ${load}</span>` +
-            `<span><b>Assets</b> 391 KB</span>`;
+            `<span><b>Assets</b> 389 KB</span>`;
         }
       }
     }
