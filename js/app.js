@@ -55,11 +55,23 @@
     if (!vp) return;
     currentViewId = viewId;
     window.setHoverLabel("");
+    const tc = $("#top-controls");
+    const mb = $("#btn-mobile-menu");
+    if (tc) tc.classList.remove("mobile-open");
+    if (mb) { mb.classList.remove("active"); mb.setAttribute("aria-expanded", "false"); }
     const ctrl = getRigCtrl();
-    if (ctrl) ctrl.moveTo(vp.pos, vp.rot, 1.05);
+    // Pass null duration so camera-rig-ctrl uses distance-scaled quintic swoop timing
+    if (ctrl) ctrl.moveTo(vp.pos, vp.rot, null);
 
+    // Center the active dock button cleanly inside horizontal mobile scroll strip
     document.querySelectorAll(".dock-btn[data-view]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.view === viewId);
+      const isAct = b.dataset.view === viewId;
+      b.classList.toggle("active", isAct);
+      if (isAct && b.scrollIntoView) {
+        try {
+          b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        } catch (_) {}
+      }
     });
     if (openInfo && vp.infoId) {
       window.openFacilityPanel(vp.infoId);
@@ -113,7 +125,7 @@
           goToView(act.target, false);
         } else if (act.type === "pos") {
           const ctrl = getRigCtrl();
-          if (ctrl) ctrl.moveTo(act.pos, act.rot, 1.0);
+          if (ctrl) ctrl.moveTo(act.pos, act.rot, null);
         } else if (act.type === "time") {
           const dn = getDayNight();
           if (dn) dn.setMode(act.target);
@@ -123,11 +135,15 @@
     });
 
     panel.classList.add("open");
+    const hud = $("#hud");
+    if (hud) hud.classList.add("panel-open");
   };
 
   function closeFacilityPanel() {
     const panel = $("#info-panel");
     if (panel) panel.classList.remove("open");
+    const hud = $("#hud");
+    if (hud) hud.classList.remove("panel-open");
   }
 
   function buildNavDock() {
@@ -214,7 +230,85 @@
     hudBtn.addEventListener("click", () => {
       const min = $("#hud").classList.toggle("minimal");
       hudBtn.textContent = min ? "Show UI" : "Hide UI";
+      const tc = $("#top-controls");
+      if (tc) tc.classList.remove("mobile-open");
     });
+
+    // Mobile collapsible top-controls drawer
+    const mobileMenuBtn = $("#btn-mobile-menu");
+    const topControls = $("#top-controls");
+    if (mobileMenuBtn && topControls) {
+      mobileMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = topControls.classList.toggle("mobile-open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        mobileMenuBtn.classList.toggle("active", isOpen);
+      });
+      document.addEventListener("click", (e) => {
+        if (!topControls.contains(e.target) && e.target !== mobileMenuBtn) {
+          topControls.classList.remove("mobile-open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+          mobileMenuBtn.classList.remove("active");
+        }
+      });
+    }
+
+    // Wire mobile virtual touch joystick (pointerId multi-touch safe)
+    const joyPad = $("#touch-joystick");
+    const joyKnob = $("#joystick-knob");
+    if (joyPad && joyKnob) {
+      let activeId = null;
+      const maxR = 26;
+
+      const updateStick = (clientX, clientY) => {
+        const rect = joyPad.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        const ctrl = getRigCtrl();
+        if (ctrl) ctrl.setJoystick(dx / maxR, dy / maxR);
+      };
+
+      const resetStick = () => {
+        activeId = null;
+        joyPad.classList.remove("active");
+        joyKnob.style.transform = "translate(0px, 0px)";
+        const ctrl = getRigCtrl();
+        if (ctrl) ctrl.setJoystick(0, 0);
+      };
+
+      joyPad.addEventListener("pointerdown", (e) => {
+        if (activeId !== null) return;
+        activeId = e.pointerId;
+        if (joyPad.setPointerCapture) {
+          try { joyPad.setPointerCapture(activeId); } catch (_) {}
+        }
+        joyPad.classList.add("active");
+        updateStick(e.clientX, e.clientY);
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      joyPad.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activeId) return;
+        updateStick(e.clientX, e.clientY);
+        e.preventDefault();
+      });
+
+      joyPad.addEventListener("pointerup", (e) => {
+        if (e.pointerId === activeId) resetStick();
+      });
+      joyPad.addEventListener("pointercancel", (e) => {
+        if (e.pointerId === activeId) resetStick();
+      });
+    }
 
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {

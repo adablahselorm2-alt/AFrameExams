@@ -628,30 +628,93 @@
   });
 
   /* =========================================================
-     14. camera-rig-ctrl — Smooth teleport & boundary clamp
+     14. camera-rig-ctrl — Quintic swoop glide + damped walk + portrait FOV
      ========================================================= */
   AFRAME.registerComponent("camera-rig-ctrl", {
     schema: {
-      bounds: { type: "number", default: 42 }
+      bounds: { type: "number", default: 52 },
+      walkSpeed: { type: "number", default: 9.5 }
     },
     init: function () {
       this.transitioning = false;
       this.startPos = new THREE.Vector3();
       this.endPos = new THREE.Vector3();
       this.t = 0;
-      this.duration = 1.05;
+      this.duration = 1.15;
+      this.arcLift = 0;
       this.camEl = this.el.querySelector("a-camera");
       this.startYaw = 0;
       this.endYaw = 0;
       this.startPitch = 0;
       this.endPitch = 0;
+
+      // Smooth damped movement state (keyboard + touch joystick)
+      this.velX = 0;
+      this.velZ = 0;
+      this.joyX = 0;
+      this.joyY = 0;
+      this.keys = Object.create(null);
+
+      // Reusable vectors to avoid GC churn
+      this._fwd = new THREE.Vector3();
+      this._right = new THREE.Vector3();
+
+      this._onKeyDown = (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        this.keys[e.key.toLowerCase()] = true;
+      };
+      this._onKeyUp = (e) => {
+        this.keys[e.key.toLowerCase()] = false;
+      };
+      this._onBlur = () => {
+        this.keys = Object.create(null);
+        this.joyX = 0;
+        this.joyY = 0;
+      };
+      this._onResize = () => this.adjustPortraitFov();
+
+      window.addEventListener("keydown", this._onKeyDown);
+      window.addEventListener("keyup", this._onKeyUp);
+      window.addEventListener("blur", this._onBlur);
+      window.addEventListener("resize", this._onResize);
+
+      // Initial portrait FOV tweak after scene loads
+      this.el.sceneEl.addEventListener("loaded", () => this.adjustPortraitFov());
+      setTimeout(() => this.adjustPortraitFov(), 250);
+    },
+    remove: function () {
+      window.removeEventListener("keydown", this._onKeyDown);
+      window.removeEventListener("keyup", this._onKeyUp);
+      window.removeEventListener("blur", this._onBlur);
+      window.removeEventListener("resize", this._onResize);
+    },
+    adjustPortraitFov: function () {
+      if (!this.camEl) return;
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      const aspect = w / h;
+      const fov = aspect < 1.0 ? clamp(78 + (1.0 - aspect) * 32, 78, 96) : 78;
+      this.camEl.setAttribute("fov", fov.toFixed(1));
+    },
+    setJoystick: function (x, y) {
+      this.joyX = clamp(x, -1, 1);
+      this.joyY = clamp(y, -1, 1);
     },
     moveTo: function (posStr, rotStr, duration) {
       const p = posStr.trim().split(/\s+/).map(Number);
       const r = (rotStr || "0 0 0").trim().split(/\s+/).map(Number);
       this.startPos.copy(this.el.object3D.position);
       this.endPos.set(p[0], p[1], p[2]);
-      this.duration = duration || 1.0;
+
+      // Reset momentum so arrival feels silky and grounded
+      this.velX = 0;
+      this.velZ = 0;
+
+      const dist = this.startPos.distanceTo(this.endPos);
+      // Distance-scaled duration for consistently calm, cinematic glide speed
+      this.duration = duration || clamp(0.85 + dist * 0.022, 0.85, 1.9);
+      // Gentle overhead arc on long exterior hops so camera glides smoothly above hedges/pool
+      this.arcLift = dist > 14 ? clamp(dist * 0.13, 0, 4.8) : 0;
       this.t = 0;
       this.transitioning = true;
 
@@ -664,17 +727,35 @@
       }
     },
     tick: function (time, delta) {
-      const dt = Math.min(delta || 16, 60) / 1000;
+      const dt = Math.min(delta || 16, 50) / 1000;
+
+      // Read desired horizontal input (WASD / Arrows + Touch Joystick)
+      let inX = this.joyX;
+      let inZ = this.joyY;
+      if (this.keys.w || this.keys.arrowup) inZ -= 1;
+      if (this.keys.s || this.keys.arrowdown) inZ += 1;
+      if (this.keys.a || this.keys.arrowleft) inX -= 1;
+      if (this.keys.d || this.keys.arrowright) inX += 1;
+      const inLen = Math.sqrt(inX * inX + inZ * inZ);
+      if (inLen > 1) { inX /= inLen; inZ /= inLen; }
+
+      // Yield glide smoothly if user actively starts walking
+      if (this.transitioning && inLen > 0.18) {
+        this.transitioning = false;
+      }
+
       if (this.transitioning) {
         this.t += dt / this.duration;
         const u = clamp(this.t, 0, 1);
-        // Smooth ease-in-out cubic
-        const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        // Quintic smootherstep: zero velocity AND zero acceleration at start & end
+        const e = u * u * u * (u * (u * 6 - 15) + 10);
         this.el.object3D.position.lerpVectors(this.startPos, this.endPos, e);
+        if (this.arcLift > 0) {
+          this.el.object3D.position.y += Math.sin(e * Math.PI) * this.arcLift;
+        }
         if (this.camEl && this.camEl.components["look-controls"]) {
           const lc = this.camEl.components["look-controls"];
           lc.pitchObject.rotation.x = lerp(this.startPitch, this.endPitch, e);
-          // Shortest yaw interpolation
           let dy = this.endYaw - this.startYaw;
           while (dy > Math.PI) dy -= Math.PI * 2;
           while (dy < -Math.PI) dy += Math.PI * 2;
@@ -682,6 +763,27 @@
         }
         if (u >= 1) this.transitioning = false;
       } else {
+        // Compute camera-relative world movement direction (flat on XZ plane)
+        let yaw = 0;
+        if (this.camEl && this.camEl.components["look-controls"]) {
+          yaw = this.camEl.components["look-controls"].yawObject.rotation.y;
+        }
+        const sinY = Math.sin(yaw);
+        const cosY = Math.cos(yaw);
+        const targetVX = (inX * cosY + inZ * sinY) * this.data.walkSpeed;
+        const targetVZ = (-inX * sinY + inZ * cosY) * this.data.walkSpeed;
+
+        // Smooth acceleration & gentle braking glide
+        const rate = inLen > 0.05 ? 8.5 : 7.0;
+        const k = 1 - Math.exp(-rate * dt);
+        this.velX = lerp(this.velX, targetVX, k);
+        this.velZ = lerp(this.velZ, targetVZ, k);
+
+        if (Math.abs(this.velX) > 0.01 || Math.abs(this.velZ) > 0.01) {
+          this.el.object3D.position.x += this.velX * dt;
+          this.el.object3D.position.z += this.velZ * dt;
+        }
+
         // Keep user gently inside the resort grounds
         const b = this.data.bounds;
         const pos = this.el.object3D.position;

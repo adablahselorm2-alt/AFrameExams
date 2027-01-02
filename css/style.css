@@ -24,11 +24,18 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   font-family: var(--font);
   background: #0d2631;
   color: var(--text);
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+}
+
+a-scene, canvas {
+  touch-action: none;
 }
 
 /* ---------- Loading Screen ---------- */
@@ -544,26 +551,233 @@ html, body {
   transition: opacity 0.25s ease;
 }
 
-/* Responsive tweaks */
-@media (max-width: 960px) {
-  .dock-btn {
-    padding: 6px 9px;
-    font-size: 11px;
+/* Mobile Menu Toggle (hidden on desktop) */
+#btn-mobile-menu {
+  display: none;
+}
+
+/* Mobile Touch Virtual Joystick */
+#touch-joystick {
+  position: fixed;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: rgba(11, 28, 36, 0.44);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 120;
+  transition: opacity 0.25s ease, transform 0.15s ease;
+}
+
+#touch-joystick::before {
+  content: "";
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  border: 1px dashed rgba(240, 196, 103, 0.28);
+  position: absolute;
+  pointer-events: none;
+}
+
+#touch-joystick.active {
+  background: rgba(11, 28, 36, 0.62);
+  border-color: rgba(240, 196, 103, 0.65);
+}
+
+#joystick-knob {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe6a8, #e0af4c);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transform: translate(0px, 0px);
+  transition: transform 0.08s ease-out;
+  pointer-events: none;
+}
+
+#touch-joystick.active #joystick-knob {
+  transition: none;
+}
+
+#hud.minimal #touch-joystick {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  #hud.panel-open #touch-joystick {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
-@media (max-width: 780px) {
+/* Responsive tweaks */
+@media (max-width: 960px) {
+  .dock-btn {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 780px), (hover: none) and (pointer: coarse) {
+  #touch-joystick {
+    display: flex;
+  }
+}
+
+@media (max-width: 680px) {
   .brand-tag, #controls-hint {
     display: none;
   }
+
   .top-bar {
-    top: 10px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .brand-pill {
+    padding: 7px 12px;
+  }
+
+  .brand-name {
+    font-size: 12px;
+    letter-spacing: 0.7px;
+  }
+
+  #btn-mobile-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .top-controls {
+    position: fixed;
+    top: calc(54px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px;
+    min-width: 196px;
+    border-radius: 16px;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px) scale(0.97);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 200;
+  }
+
+  .top-controls.mobile-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .top-controls .pill-group {
+    justify-content: space-between;
+    padding: 3px;
+  }
+
+  .top-controls .hud-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .top-controls .hud-btn.solo {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+  }
+
+  /* Bottom-sheet facility panel on phones */
+  #info-panel {
+    top: auto;
     left: 10px;
     right: 10px;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 46vh;
+    padding: 14px 16px;
+    border-radius: 18px;
+    transform: translateY(120%);
+    z-index: 180;
   }
+
+  #info-panel.open {
+    transform: translateY(0);
+  }
+
+  #panel-title {
+    font-size: 16px;
+  }
+
+  #panel-desc {
+    font-size: 12px;
+  }
+
   #nav-dock {
-    bottom: 10px;
-    border-radius: 16px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 16px);
+    padding: 5px 6px;
+    border-radius: 999px;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+
+  .dock-btn {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 12px;
+    scroll-snap-align: start;
+  }
+
+  #toast {
+    bottom: calc(172px + env(safe-area-inset-bottom, 0px));
+    font-size: 11.5px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+
+  #hover-tooltip {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    font-size: 11px;
+  }
+
+  #perf-stats {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    left: 10px;
+    font-size: 10.5px;
+    padding: 8px 11px;
+  }
+
+  /* Keep VR button clear of joystick & dock */
+  .a-enter-vr {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+    transform: scale(0.88);
+    transform-origin: bottom right;
   }
 }
 
